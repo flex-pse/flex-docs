@@ -15,39 +15,68 @@
 {%- endif -%}
 {%- endmacro %}
 <body class="fpse-landing">
+{% include "nav.html.j2" %}
 <header class="hero">
   {% if has_logo %}<img class="hero__mark" src="{{ base }}assets/mark.png" alt="" width="72" height="72">{% endif %}
   <div>
     <p class="eyebrow">Documentation</p>
     <h1><span class="fpse-wordmark">{{ cfg.wordmark[0] }}<span>{{ cfg.wordmark[1] }}</span></span></h1>
     <p class="hero__tagline">{{ cfg.tagline }}</p>
+    {% if cfg.start_here %}
+    <p class="hero__actions">
+      <a class="button button--primary" href="{{ base }}{{ cfg.start_here[0].href }}">Get started</a>
+      {% if cfg.start_here | length > 2 %}<a class="button" href="{{ base }}{{ cfg.start_here[2].href }}">Try an example</a>{% endif %}
+    </p>
+    {% endif %}
+    {% if cfg.install %}
+    <div class="install">
+      <code id="install-cmd">{{ cfg.install }}</code>
+      <button type="button" class="install__copy" data-copy="install-cmd" aria-label="Copy install command">Copy</button>
+    </div>
+    {% endif %}
   </div>
 </header>
 
 <main>
+  {% if cfg.start_here %}
+  <section aria-labelledby="start-h">
+    <h2 id="start-h">Start here</h2>
+    <ul class="tasks">
+      {% for t in cfg.start_here %}
+      <li class="task">
+        <h3 class="task__title"><a href="{{ base }}{{ t.href }}">{{ t.title }}</a></h3>
+        <p class="task__text">{{ t.text }}</p>
+        <span class="task__cta" aria-hidden="true">{{ t.cta }} →</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   <section aria-labelledby="graph-h">
     <h2 id="graph-h">How it fits together</h2>
-    <p class="lede">Start with the examples, go deeper into the toolbox, and see what it all
-      runs on. This chart is regenerated from the code on every build, so it is always current.</p>
+    <p class="lede">The examples build on the toolbox, and the toolbox runs on open-source
+      modelling and optimization packages. This chart is regenerated from the code on every
+      build, so it is always current.</p>
 
     <div class="flow" role="list">
       {% for col in flow.columns %}
       <div class="flow__tier" role="listitem">
         {% for rid in col %}{% set s = site_by_id[rid] %}
-        <a class="flow__card" href="{{ base }}{{ s.mount }}/">
+        <div class="flow__card">
           <span class="flow__icon flow__icon--{{ s.icon or 'core' }}" aria-hidden="true">{{ icons(s.icon) }}</span>
           <span class="flow__role">{{ s.role or "Repository" }}{% if versions[rid] %}<span class="pill">v{{ versions[rid] }}</span>{% endif %}</span>
-          <span class="flow__title">{{ s.title }}</span>
-          <span class="flow__blurb">{{ s.blurb }}</span>
+          <h3 class="flow__title"><a href="{{ base }}{{ s.mount }}/">{{ s.title }}</a></h3>
+          <p class="flow__blurb">{{ s.blurb }}</p>
           {% if s.highlights %}
           <span class="chips">{% for h in s.highlights %}<span class="chip">{{ h }}</span>{% endfor %}</span>
           {% endif %}
           {% if flow.modules[rid] %}
-          <span class="chips">{% for m in flow.modules[rid] %}<span class="chip" title="{{ m.pkg }}">{{ m.label }}</span>{% endfor %}</span>
+          <ul class="chips" aria-label="Modules">{% for m in flow.modules[rid] %}{% set doc = (s.module_docs or {}).get(m.pkg) %}<li>{% if doc %}<a class="chip chip--link" href="{{ base }}{{ s.mount }}/{{ doc }}" title="{{ m.pkg }}">{{ m.label }}</a>{% else %}<span class="chip" title="{{ m.pkg }}">{{ m.label }}</span>{% endif %}</li>{% endfor %}</ul>
           {% endif %}
           {% if flow.also[rid] %}<span class="flow__also">Also uses {{ flow.also[rid] | map("extract", site_by_id) | map(attribute="title") | join(", ") }}</span>{% endif %}
-          <span class="flow__cta">Open docs →</span>
-        </a>
+          <a class="flow__cta" href="{{ base }}{{ s.mount }}/">{{ s.cta or "Open docs" }} →</a>
+        </div>
         {% endfor %}
       </div>
       {% set link = flow.links[loop.index0] if not loop.last else none %}
@@ -55,7 +84,7 @@
       <div class="flow__link{% if link.warn %} flow__link--warn{% endif %}" aria-hidden="true">
         <span class="flow__label">{{ link.label }}</span>
         <span class="flow__arrow"></span>
-        <span class="flow__detail">{% for d in link.detail %}<span>{{ d }}</span>{% endfor %}</span>
+        <span class="flow__detail" title="{{ link.detail | join(', ') }}">{% if link.detail %}uses {{ link.detail | length }} module{{ "s" if link.detail | length != 1 }}{% endif %}</span>
       </div>
       {% endif %}
       {% endfor %}
@@ -97,5 +126,16 @@
   Built {{ built }} from
   {% for s in sites %}<a href="https://github.com/{{ s.repo }}">{{ s.repo }}</a>{% if shas[s.id] %} <code>{{ shas[s.id][:7] }}</code>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}.
 </footer>
+<script>
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = document.getElementById(b.dataset.copy).textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = "Copied";
+        setTimeout(function () { b.textContent = "Copy"; }, 1500);
+      });
+    });
+  });
+</script>
 </body>
 </html>

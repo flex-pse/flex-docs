@@ -42,6 +42,23 @@ site:
     idaes-pse: IDAES process modelling
     pyomo: Pyomo optimization language
     eeco: EECO electricity tariffs
+  # Hero install line and the "Start here" cards. Each href is relative to
+  # base_path, and the build fails if one doesn't resolve, so only link pages
+  # that exist on every repo's built ref.
+  install: pip install "flex-pse[solvers]"
+  start_here:
+    - title: Learn
+      text: Install flex-pse and schedule a small plant against a tariff in ten minutes.
+      href: flex-pse/getting_started/ten_minutes.html
+      cta: Start the tutorial
+    - title: Look up
+      text: Every unit model in one table, with its variables, constraints and options.
+      href: flex-pse/reference/flexops/unit_models/index.html
+      cta: Browse unit models
+    - title: Explore
+      text: Runnable desalination and pump-scheduling flowsheets with pre-solved results.
+      href: flex-pse-examples/
+      cta: Open the examples
 
 sites:
   - id: flex-pse
@@ -58,6 +75,14 @@ sites:
       flexschedule: Scheduling
       flexdesign: Design & sizing
       flexparameterize: Parameter fitting
+    # Reference page for each module, relative to the mount. A module with no
+    # page (flexschedule is still a scaffold) shows as a plain chip.
+    module_docs:
+      flexcore: reference/flexcore/index.html
+      flexops: reference/flexops/unit_models/index.html
+      flexdesign: reference/flexdesign/index.html
+      flexparameterize: reference/flexparameterize/index.html
+    cta: Read the guide
     repo: flex-pse/flex-pse
     ref: main
     mount: flex-pse
@@ -76,6 +101,7 @@ sites:
       pre-solved results you can explore in the browser.
     role: Worked examples
     icon: examples
+    cta: Browse examples
     repo: flex-pse/flex-pse-examples
     ref: main
     mount: flex-pse-examples
