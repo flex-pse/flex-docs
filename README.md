@@ -44,14 +44,19 @@ Nobody edits the flowchart by hand. Every build regenerates it from two sources:
 * **Observed** imports, found by parsing each repo's Python files (tests, docs
   and build output are skipped).
 
-Repos are laid out in tiers from left to right: what you start with, what it
-builds on, and finally the open-source foundations. The "builds on" arrow lists
-the packages actually imported across that boundary.
+Repos are stacked in tiers from top to bottom: what you start with, what it
+builds on, and finally the open-source foundations. The "builds on" arrow counts
+the packages actually imported across that boundary (hover it for the list).
 
 Only the display text is curated, in `sites.yml`:
 
-* `role`, `icon`, `blurb` and `highlights` for each card
+* `role`, `icon`, `blurb`, `highlights` and `cta` (the card's link text) for each card
 * `modules`: friendly names for a repo's packages (shown when it has 2 or more)
+* `module_docs`: each package's reference page, relative to the mount, which
+  makes its chip a link
+* `install` and `start_here`: the hero's install line and the "Start here"
+  cards. Their links are checked like every other landing-page link, so point
+  them only at pages that exist on each repo's built ref.
 * `foundations`: the external packages to show, with friendly labels. Only
   packages that some repo actually declares appear. The rest are counted as
   "+N more".
