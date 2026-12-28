@@ -92,3 +92,27 @@ def test_cycle_does_not_recurse_forever(tmp_path):
     g = depgraph.analyze(repos, "acme")
     f = depgraph.flow(g, {}, {})
     assert sorted(sum(f["columns"], [])) == ["core-lib", "examples"]
+
+
+def test_ci_scripts_do_not_create_a_cycle(tmp_path):
+    repos = two_repos(tmp_path, '"core-lib>=1"')
+    script = repos[0].path / ".github" / "dump.py"
+    script.parent.mkdir()
+    script.write_text("import examples_pkg\n")
+    f = depgraph.flow(depgraph.analyze(repos, "acme"), {}, {})
+    assert f["columns"] == [["examples"], ["core-lib"]]
+
+
+def test_landing_page_renders_also_uses():
+    from jinja2 import Environment, FileSystemLoader
+
+    root = Path(__file__).resolve().parent.parent
+    sites = [{"id": i, "title": i.upper(), "mount": i} for i in ("a", "b", "c")]
+    flow = {"columns": [["a"], ["b"], ["c"]], "links": [], "also": {"a": ["b", "c"]},
+            "foundations": [], "more": 0, "modules": {}}
+    html = Environment(loader=FileSystemLoader(root / "templates")).get_template(
+        "index.html.j2").render(
+        cfg={"title": "t", "wordmark": ["a", "b"]}, base="/", org="acme", sites=sites,
+        shas={}, versions={}, graph=depgraph.Graph(repos=[]), flow=flow,
+        site_by_id={s["id"]: s for s in sites})
+    assert "Also uses B, C</span>" in html

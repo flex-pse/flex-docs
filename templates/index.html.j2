@@ -45,7 +45,7 @@
           {% if flow.modules[rid] %}
           <span class="chips">{% for m in flow.modules[rid] %}<span class="chip" title="{{ m.pkg }}">{{ m.label }}</span>{% endfor %}</span>
           {% endif %}
-          {% if flow.also[rid] %}<span class="flow__also">Also uses {{ flow.also[rid] | map("extract", site_by_id) | map(attribute="title") | join(", ") }}</span>{% endif %}
+          {% if flow.also[rid] %}<span class="flow__also">Also uses {% for d in flow.also[rid] %}{{ site_by_id[d].title }}{{ ", " if not loop.last }}{% endfor %}</span>{% endif %}
           <span class="flow__cta">Open docs →</span>
         </a>
         {% endfor %}

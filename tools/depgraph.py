@@ -6,7 +6,7 @@ editing it by hand:
 * **Declared**: the requirements in each repo's ``pyproject.toml`` (runtime
   dependencies and optional extras; dev/docs/test extras are ignored).
 * **Observed**: ``import`` statements found by parsing the repo's Python files.
-  Tests, docs and build output are skipped.
+  Tests, docs, CI scripts (``.github``) and build output are skipped.
 
 A declared edge with no matching import, or an import with no declared
 dependency, is reported as a check on the landing page.
@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SKIP_DIRS = {
-    ".git", ".venv", "venv", "node_modules", "_build", "_site", "build", "dist",
+    ".git", ".github", ".venv", "venv", "node_modules", "_build", "_site", "build", "dist",
     "tests", "test", "docs", "__pycache__", ".tox", ".mypy_cache",
 }
 SKIP_EXTRAS = {"dev", "docs", "test", "tests", "testing", "lint", "typing", "all"}
